@@ -1,0 +1,20 @@
+# MarkerScaleBerth
+
+[配布ZIPをダウンロード](./MarkerScaleBerth-v1.0.zip)。GitHubの「Code → Download ZIP」ではなく、この配布ZIPを使ってください。
+
+Offline SVG marker resizing and definition consolidation for intentional line-width changes.
+
+An SVG marker using markerUnits="strokeWidth" scales with the path's stroke width. Simply changing line weights can change arrowhead geometry. MarkerScaleBerth preserves the marker body and reference-point placement while line weights change, chooses from a reviewed palette of viewport dimensions and allowed units modes, respects original locks and mandatory linked uses, and minimizes distinct marker definitions before minimizing weighted changes. For xMidYMid meet markers with shapes contained strictly inside their viewBox, extra letterbox slack can change without changing the physical body. For preserveAspectRatio="none", both local scales must match.
+
+## Use
+Python 3.10+ standard library, Inkscape/Pillow for native replay only. No network, account or paid API. This works on manually declared, restricted marker templates, not arbitrary SVG import.
+1. Copy examples/studio.json. templates: unique body ID, shape (arrow, diamond, flag), integer viewbox width/height (origin 0,0), integer ref coordinates in box, fit meet or none. Shapes are authored opaque polygons contained in the viewBox. dimension_pairs: allowed raw markerWidth/Height pairs in integer 1/8-unit ticks; e.g. 48=6. Line widths also use 1/8-px ticks (old_stroke/new_stroke).
+2. Each use includes template ID, original units/dims, original and desired line width, orientation (E/W/N/S/NE/NW/SE/SW), optional link ID forcing identical new marker descriptor across uses, allowed units, and locks on original unit mode, each raw dimension or physical viewport. Costs are positive or zero integer weights for changed units, each changed raw dimension, and each changed physical viewport dimension. Confirm with confirmed=true and set definition_cap.
+3. Plan: python marker_scale_berth.py plan your.json report.json
+4. READY reports selected definition IDs/attributes, target rational scales, old/new physical viewports in 1/64-unit ticks, naive changes, and cost. HOLD means missing confirmation, no exact candidate, incompatible linked uses, or cap exceeded. Do not round non-fitting candidates.
+5. Export: python marker_scale_berth.py export your.json report.json proof-svg
+Open before.svg and after.svg in Inkscape. naive.svg shows a line-width-only change. The -marker.svg variants omit visible shaft paint while retaining the stroke-width property, so you can compare the marker independently. Output is a new standalone synthetic panel of arrows, not edits to an existing SVG. Export recomputes the declared plan and refuses stale reports or existing output folders. Copy the reviewed definition data to an authorized compatible SVG yourself after checking actual body and rendering.
+
+## Scope
+1–4 fixed opaque polygon templates, 1–12 uses, 1–24 approved raw dimension pairs, unitless dimensions 1/8..40, line widths 1/8..10 px; physical viewport dimensions <=80 user units; integer viewBox lengths 4..24. Single untransformed straight segments, marker-end only, orient=auto, ref point in fixed viewBox, overflow hidden and body contained strictly inside viewBox; preserveAspectRatio meet or none only. Entire document uses fixed root viewport with 1 user unit=1 CSS pixel at nominal display/export. No CSS cascade/import, external artwork, percentage lengths, stroke transforms, context-fill/stroke, dynamic viewBox, slice fit, non-scaling-stroke, clipping outside viewBox, animated or mid/start markers, degenerate paths, arbitrary SVG or all-renderer guarantee.
+The theorem preserves marker body mapping and anchored location in this model, not the intentionally edited line shaft, stroke hit-testing, viewport bounds when unlocked, or behavior under future resizing. Native Inkscape proof verifies only supplied isolated examples at measured DPI. Minimality concerns distinct attribute descriptors in the approved candidate palette, not SVG byte length or broad visual equivalence. MIT code and wholly synthetic polygons.
